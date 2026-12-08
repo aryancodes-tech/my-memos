@@ -81,13 +81,15 @@ export interface EditorBridgeSlice {
   confirmAttachmentDelete: () => Promise<void>;
 }
 
-/** First-run product tour coachmarks. */
+/** First-run product tour coachmarks and the one-time export notice. */
 export interface OnboardingSlice {
   /** True after settings for the tour have been read. */
   tourHydrated: boolean;
   tourActive: boolean;
   tourStepIndex: number;
   tourCompleted: boolean;
+  /** True when an earlier install should see the export spotlight. */
+  exportNoticeActive: boolean;
 
   hydrateTour: () => Promise<void>;
   startTour: () => void;
@@ -95,6 +97,8 @@ export interface OnboardingSlice {
   skipTour: () => Promise<void>;
   nextTourStep: () => void;
   prevTourStep: () => void;
+  /** Persists that the export notice was dismissed and hides it. */
+  dismissExportNotice: () => Promise<void>;
 }
 
 export type StoreState = PagesWorkspaceSlice &

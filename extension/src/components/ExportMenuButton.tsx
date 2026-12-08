@@ -11,6 +11,8 @@ import { useNoteExport, type ExportTarget } from "@/lib/useNoteExport";
  * @param iconSize - Lucide icon size in pixels.
  * @param buttonClassName - Extra classes for the trigger button.
  * @param onOpenChange - Notified when the menu opens or closes.
+ * @param tourTarget - `data-tour-target` value when this button is a coachmark anchor.
+ * @param highlighted - Pulses the button for the one-time export notice.
  */
 export default function ExportMenuButton({
   target,
@@ -18,12 +20,16 @@ export default function ExportMenuButton({
   iconSize = 16,
   buttonClassName = "",
   onOpenChange,
+  tourTarget,
+  highlighted = false,
 }: {
   target: () => ExportTarget;
   label: string;
   iconSize?: number;
   buttonClassName?: string;
   onOpenChange?: (open: boolean) => void;
+  tourTarget?: string;
+  highlighted?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -53,7 +59,8 @@ export default function ExportMenuButton({
     <div className="relative" ref={ref}>
       <button
         type="button"
-        className={`ko-icon-btn ${buttonClassName}`}
+        className={`ko-icon-btn ${buttonClassName}${highlighted ? " is-export-notice" : ""}`}
+        data-tour-target={tourTarget}
         title={label}
         aria-label={label}
         aria-haspopup="menu"

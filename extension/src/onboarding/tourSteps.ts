@@ -14,4 +14,12 @@ export function tourStepPrefersDashboard(stepId: string): boolean {
   return stepId === "create-page" || stepId === "workspace-drag";
 }
 
+/**
+ * True when the spotlight is the workspace export control in the expanded sidebar.
+ * Covers the first-run export step and the one-time notice for earlier installs.
+ */
+export function tourStepNeedsExpandedSidebar(stepId: string): boolean {
+  return stepId === "export" || stepId === "export-notice";
+}
+
 export { PRODUCT_TOUR_STEPS, PRODUCT_TOUR_TARGETS };

@@ -213,7 +213,7 @@ Prefer **selectors** (`selectSearchablePages`, etc.) for derived data. Do not du
 ### 3.3.2 Product tour + web-demo seed
 
 - Coachmark tour (`extension/src/onboarding/`) auto-starts once when `SETTINGS_KEYS.productTour` is unset; Skip/Done persist `PRODUCT_TOUR_STATUS_DONE`. Replay via header **Tour** next to the theme control.
-- Tour covers create page, **workspace drag-and-drop**, slash menu, image, and voice. Steps that need the editor navigate to a page first; create-page and workspace-drag prefer the dashboard. Spotlight anchors use `data-tour-target` (`PRODUCT_TOUR_TARGETS`).
+- Tour covers create page, **workspace drag-and-drop**, slash menu, image, voice, and export. Steps that need the editor navigate to a page first; create-page and workspace-drag prefer the dashboard. The export step spotlights the workspace download button and expands the sidebar if it is collapsed. Installs that already finished the tour (`productTour` is `done`, `exportFeatureNotice` unset) get a one-time spotlight on that same button instead of the full tour. Spotlight anchors use `data-tour-target` (`PRODUCT_TOUR_TARGETS`).
 - Fresh empty workspaces seed sample pages/folders (`maybeSeedDemoWorkspace`) and set `SETTINGS_KEYS.demoWorkspaceSeeded` so later empties do not reseed. This applies to both the web demo and a fresh extension install.
 
 ### 3.4 Workspace model
