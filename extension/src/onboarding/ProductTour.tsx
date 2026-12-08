@@ -3,6 +3,7 @@ import { useStore } from "@/store/useStore";
 import {
   EXPORT_FEATURE_NOTICE,
   EXPORT_FEATURE_NOTICE_DISMISS_LABEL,
+  EXPORT_FEATURE_NOTICE_EYEBROW,
   PRODUCT_TOUR_DONE_LABEL,
   PRODUCT_TOUR_NEXT_LABEL,
   PRODUCT_TOUR_PREV_LABEL,
@@ -31,6 +32,14 @@ const CENTER_CARD: CSSProperties = {
   left: "50%",
   transform: "translate(-50%, -50%)",
 };
+
+/** Arrow anchor for the export popover. */
+interface NoticePlacement {
+  /** Distance along the arrow's edge, in pixels. */
+  arrowOffset: number;
+  /** Which edge of the card the arrow sits on. */
+  side: "left" | "top" | "bottom";
+}
 
 /** Coachmark overlay: dim backdrop, animated spotlight, step card. */
 export default function ProductTour() {
@@ -61,6 +70,12 @@ export default function ProductTour() {
   const [spotlight, setSpotlight] = useState<SpotlightRect | null>(null);
   const [spotlightVisible, setSpotlightVisible] = useState(false);
   const [cardStyle, setCardStyle] = useState<CSSProperties>(CENTER_CARD);
+  const [noticePlacement, setNoticePlacement] = useState<NoticePlacement>({
+    arrowOffset: 20,
+    side: "left",
+  });
+  const noticeCardRef = useRef<HTMLDivElement>(null);
+  const noticeScrolled = useRef(false);
   const [contentKey, setContentKey] = useState(0);
   const [entered, setEntered] = useState(false);
   const measureAttempts = useRef(0);
@@ -153,6 +168,55 @@ export default function ProductTour() {
         return;
       }
 
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      if (noticeMode) {
+        if (!noticeScrolled.current) {
+          noticeScrolled.current = true;
+          el.scrollIntoView({ block: "center", inline: "nearest" });
+          raf = window.requestAnimationFrame(measure);
+          return;
+        }
+
+        const cardWidth = Math.min(260, vw - 24);
+        const estimatedHeight = 148;
+        const gap = 12;
+        const centerY = rect.top + rect.height / 2;
+        const roomOnRight = vw - rect.right - gap - 12;
+        setSpotlightVisible(false);
+
+        if (roomOnRight >= 220) {
+          const popLeft = rect.right + gap;
+          let popTop = centerY - estimatedHeight / 2;
+          if (popTop < 12) popTop = 12;
+          if (popTop + estimatedHeight > vh - 12) popTop = Math.max(12, vh - estimatedHeight - 12);
+          setNoticePlacement({
+            side: "left",
+            arrowOffset: Math.min(estimatedHeight - 18, Math.max(14, centerY - popTop - 5)),
+          });
+          setCardStyle({ top: popTop, left: popLeft, width: cardWidth, transform: "none" });
+          return;
+        }
+
+        const centerX = rect.left + rect.width / 2;
+        let popLeft = centerX - 28;
+        if (popLeft + cardWidth > vw - 12) popLeft = vw - cardWidth - 12;
+        if (popLeft < 12) popLeft = 12;
+        let popTop = rect.bottom + gap;
+        let side: NoticePlacement["side"] = "top";
+        if (popTop + estimatedHeight > vh - 12) {
+          popTop = Math.max(12, rect.top - estimatedHeight - gap);
+          side = "bottom";
+        }
+        setNoticePlacement({
+          side,
+          arrowOffset: Math.min(cardWidth - 18, Math.max(14, centerX - popLeft - 5)),
+        });
+        setCardStyle({ top: popTop, left: popLeft, width: cardWidth, transform: "none" });
+        return;
+      }
+
       const spot: SpotlightRect = {
         top: Math.max(0, rect.top - pad),
         left: Math.max(0, rect.left - pad),
@@ -164,8 +228,6 @@ export default function ProductTour() {
 
       const cardWidth = 320;
       const gap = 16;
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
       let top = spot.top + spot.height + gap;
       let left = spot.left;
       if (top + 220 > vh) {
@@ -187,6 +249,16 @@ export default function ProductTour() {
       window.removeEventListener("scroll", measure, true);
     };
   }, [tourActive, noticeMode, step.target, tourStepIndex, view.kind, sidebarCollapsed]);
+
+  useEffect(() => {
+    if (!noticeMode) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (noticeCardRef.current?.contains(event.target as Node)) return;
+      void dismissExportNotice();
+    };
+    window.addEventListener("mousedown", onPointerDown);
+    return () => window.removeEventListener("mousedown", onPointerDown);
+  }, [noticeMode, dismissExportNotice]);
 
   useEffect(() => {
     if (!noticeMode) return;
@@ -254,13 +326,14 @@ export default function ProductTour() {
 
   return (
     <div
-      className={`ko-tour-root ${entered ? "is-entered" : ""}`}
+      className={`ko-tour-root ${entered ? "is-entered" : ""} ${noticeMode ? "is-notice" : ""}`}
       style={{ zIndex: PRODUCT_TOUR_Z_INDEX, ...motionStyle }}
       role="dialog"
-      aria-modal="true"
+      aria-modal={noticeMode ? "false" : "true"}
       aria-labelledby="ko-tour-title"
     >
       <div className="ko-tour-backdrop" aria-hidden />
+      {!noticeMode && (
       <div
         className={`ko-tour-spotlight ${spotlightVisible ? "is-visible" : ""}`}
         style={
@@ -280,9 +353,20 @@ export default function ProductTour() {
         }
         aria-hidden
       />
-      <div className="ko-tour-card" style={cardStyle}>
+      )}
+      <div
+        ref={noticeCardRef}
+        className={`ko-tour-card ${noticeMode ? "is-notice" : ""}`}
+        data-arrow={noticeMode ? noticePlacement.side : undefined}
+        style={{
+          ...cardStyle,
+          ["--ko-notice-arrow" as string]: `${noticePlacement.arrowOffset}px`,
+        }}
+      >
         <div key={contentKey} className="ko-tour-card-inner">
-          {!noticeMode && (
+          {noticeMode ? (
+            <p className="ko-notice-eyebrow">{EXPORT_FEATURE_NOTICE_EYEBROW}</p>
+          ) : (
             <p className="ko-tour-step-count">
               {tourStepIndex + 1} / {PRODUCT_TOUR_STEPS.length}
             </p>

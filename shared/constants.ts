@@ -977,17 +977,19 @@ export const PRODUCT_TOUR_TARGETS = {
 } as const;
 
 /**
- * Shared explanation of page, folder, and workspace export.
- * Used by the first-run tour step and the one-time notice for earlier installs.
+ * Explanation of page, folder, and workspace export for the first-run tour step.
  */
 export const EXPORT_TOUR_BODY =
   "Download a page from its header, a folder from its menu, or the whole workspace from this button. Choose Markdown, HTML, or PDF. Images are included. Voice notes keep their title and duration, and the audio file comes along when the download is a ZIP.";
 
-/** One-time coachmark for installs that finished the tour before export existed. */
+/** Eyebrow on the one-time export popover. */
+export const EXPORT_FEATURE_NOTICE_EYEBROW = "New";
+
+/** One-time popover for installs that finished the tour before export existed. */
 export const EXPORT_FEATURE_NOTICE = {
   id: "export-notice",
-  title: "New: export your notes",
-  body: EXPORT_TOUR_BODY,
+  title: "Export your notes",
+  body: "Download a page, a folder, or this workspace as Markdown, HTML, or PDF.",
   target: PRODUCT_TOUR_TARGETS.exportWorkspace,
 } as const;
 
