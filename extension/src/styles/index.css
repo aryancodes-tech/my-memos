@@ -1224,6 +1224,20 @@ body {
   color: var(--ko-text);
   background: var(--ko-surface-2);
 }
+.ko-icon-btn.is-export-notice {
+  color: var(--ko-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ko-accent) 65%, transparent);
+  animation: ko-export-notice-pulse 1.6s ease-in-out infinite;
+}
+@keyframes ko-export-notice-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ko-accent) 65%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--ko-accent) 18%, transparent);
+  }
+}
 
 /* Sidebar - Notion-inspired tree navigation */
 .ko-sidebar {
@@ -1942,7 +1956,8 @@ body {
   .ko-tour-backdrop,
   .ko-tour-spotlight,
   .ko-tour-card,
-  .ko-tour-card-inner {
+  .ko-tour-card-inner,
+  .ko-icon-btn.is-export-notice {
     transition: none !important;
     animation: none !important;
   }

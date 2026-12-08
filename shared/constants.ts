@@ -142,7 +142,7 @@ export const LANDING_SHOWCASE_SLIDES: {
     src: "/screenshots/guided-tour.webp",
     alt: "MyMemos product tour coachmark pointing at the toolbar image button",
     title: "Guided first run",
-    caption: "A short tour points out pages, the slash menu, images, and voice recording.",
+    caption: "A short tour points out pages, the slash menu, images, voice recording, and export.",
   },
   {
     src: "/screenshots/feature-overview.webp",
@@ -673,6 +673,11 @@ export const SETTINGS_KEYS = {
   lastView: "lastView",
   /** `"done"` after tour skip/complete; unset means auto-start on next ready. */
   productTour: "productTour",
+  /**
+   * `"seen"` after the export coachmark is dismissed, or after a tour that already
+   * includes the export step. Unset on older installs that finished the tour before export.
+   */
+  exportFeatureNotice: "exportFeatureNotice",
   /** Web demo: set after seeding the sample workspace page. */
   demoWorkspaceSeeded: "demoWorkspaceSeeded",
   /** Web demo: numeric seed content version (see `DEMO_WORKSPACE_SEED_VERSION`). */
@@ -681,6 +686,9 @@ export const SETTINGS_KEYS = {
 
 /** Persisted value when the product tour is skipped or finished. */
 export const PRODUCT_TOUR_STATUS_DONE = "done";
+
+/** Persisted value after the one-time export notice has been dismissed. */
+export const EXPORT_FEATURE_NOTICE_STATUS_SEEN = "seen";
 
 /** Header control label to replay the product tour. */
 export const PRODUCT_TOUR_REPLAY_LABEL = "Tour";
@@ -965,7 +973,26 @@ export const PRODUCT_TOUR_TARGETS = {
   slashMenu: "slash-menu",
   addImage: "add-image",
   addVoice: "add-voice",
+  exportWorkspace: "export-workspace",
 } as const;
+
+/**
+ * Shared explanation of page, folder, and workspace export.
+ * Used by the first-run tour step and the one-time notice for earlier installs.
+ */
+export const EXPORT_TOUR_BODY =
+  "Download a page from its header, a folder from its menu, or the whole workspace from this button. Choose Markdown, HTML, or PDF. Images are included. Voice notes keep their title and duration, and the audio file comes along when the download is a ZIP.";
+
+/** One-time coachmark for installs that finished the tour before export existed. */
+export const EXPORT_FEATURE_NOTICE = {
+  id: "export-notice",
+  title: "New: export your notes",
+  body: EXPORT_TOUR_BODY,
+  target: PRODUCT_TOUR_TARGETS.exportWorkspace,
+} as const;
+
+/** Dismiss control for the one-time export notice. */
+export const EXPORT_FEATURE_NOTICE_DISMISS_LABEL = "Got it";
 
 /** Product tour step copy (welcome → success). */
 export const PRODUCT_TOUR_STEPS = [
@@ -1004,6 +1031,12 @@ export const PRODUCT_TOUR_STEPS = [
     title: "Add a voice note",
     body: "Open Audio in the toolbar to record a quick note or attach a file. Audio stays local with your page.",
     target: PRODUCT_TOUR_TARGETS.addVoice,
+  },
+  {
+    id: "export",
+    title: "Export your notes",
+    body: EXPORT_TOUR_BODY,
+    target: PRODUCT_TOUR_TARGETS.exportWorkspace,
   },
   {
     id: "success",

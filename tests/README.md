@@ -44,6 +44,8 @@ src/lib/seo.ts                     →  tests/landing/lib/seo.test.ts
 | `store/pagesWorkspace.test.ts`              | create/update/delete/init/view chrome            |
 | `store/themeUi.test.ts`                     | custom theme add/remove/activate                 |
 | `store/dialogs.test.ts`                     | delete/link/attachment dialog state              |
+| `store/onboarding.test.ts`                  | first-run tour vs one-time export notice         |
+| `onboarding/tourSteps.test.ts`              | which tour steps open a page or the sidebar      |
 | `editor/markdownPaste.test.ts`              | GFM paste + task-list typing                     |
 | `editor/tabIndent.test.ts`                  | multi-block indent algorithm                     |
 | `editor/listBackspace.test.ts`              | Backspace lifts list/task items to paragraphs    |

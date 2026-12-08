@@ -11,7 +11,7 @@ alwaysApply: false
 | Tier | Technology | Contents |
 |------|------------|----------|
 | Heavy | IndexedDB `mymemos` | Pages (`doc_c` compressed), images |
-| Light | chrome.storage / localStorage | theme, lastView, customThemes, collapsedDirs, productTour, demoWorkspaceSeeded |
+| Light | chrome.storage / localStorage | theme, lastView, customThemes, collapsedDirs, productTour, exportFeatureNotice, demoWorkspaceSeeded |
 
 ## Block JSON only
 

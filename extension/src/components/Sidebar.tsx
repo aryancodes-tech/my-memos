@@ -76,7 +76,7 @@ import {
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 export default function Sidebar() {
-  const { pages, sidebarCollapsed, view, setView, setSearchOpen } = useStore();
+  const { pages, sidebarCollapsed, view, setView, setSearchOpen, exportNoticeActive } = useStore();
   const workspaceDrag = useWorkspaceDrag();
 
   const favorites = useMemo(() => selectFavoritePages(pages), [pages]);
@@ -144,6 +144,8 @@ export default function Sidebar() {
                 target={() => ({ kind: "workspace" })}
                 iconSize={13}
                 buttonClassName="!p-1"
+                tourTarget={PRODUCT_TOUR_TARGETS.exportWorkspace}
+                highlighted={exportNoticeActive}
               />
               <WorkspaceAddButton />
             </div>

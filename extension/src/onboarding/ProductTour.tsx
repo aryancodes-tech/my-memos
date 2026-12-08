@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useStore } from "@/store/useStore";
 import {
+  EXPORT_FEATURE_NOTICE,
+  EXPORT_FEATURE_NOTICE_DISMISS_LABEL,
   PRODUCT_TOUR_DONE_LABEL,
   PRODUCT_TOUR_NEXT_LABEL,
   PRODUCT_TOUR_PREV_LABEL,
@@ -11,7 +13,11 @@ import {
   PRODUCT_TOUR_TRANSITION_MS,
   PRODUCT_TOUR_Z_INDEX,
 } from "@/lib/constants";
-import { tourStepNeedsPage, tourStepPrefersDashboard } from "@/onboarding/tourSteps";
+import {
+  tourStepNeedsExpandedSidebar,
+  tourStepNeedsPage,
+  tourStepPrefersDashboard,
+} from "@/onboarding/tourSteps";
 
 interface SpotlightRect {
   top: number;
@@ -40,9 +46,16 @@ export default function ProductTour() {
     pages,
     setView,
     createPage,
+    sidebarCollapsed,
+    toggleSidebar,
+    exportNoticeActive,
+    dismissExportNotice,
   } = useStore();
 
-  const step = PRODUCT_TOUR_STEPS[tourStepIndex] ?? PRODUCT_TOUR_STEPS[0];
+  const noticeMode = exportNoticeActive && !tourActive;
+  const step = noticeMode
+    ? EXPORT_FEATURE_NOTICE
+    : (PRODUCT_TOUR_STEPS[tourStepIndex] ?? PRODUCT_TOUR_STEPS[0]);
   const isFirst = tourStepIndex === 0;
   const isLast = tourStepIndex === PRODUCT_TOUR_STEPS.length - 1;
   const [spotlight, setSpotlight] = useState<SpotlightRect | null>(null);
@@ -53,16 +66,22 @@ export default function ProductTour() {
   const measureAttempts = useRef(0);
 
   useEffect(() => {
-    if (!tourActive) {
+    if (!tourActive && !noticeMode) {
       setEntered(false);
       return;
     }
     const id = window.requestAnimationFrame(() => setEntered(true));
     return () => window.cancelAnimationFrame(id);
-  }, [tourActive]);
+  }, [tourActive, noticeMode]);
 
   useEffect(() => {
-    if (!tourActive || !tourHydrated) return;
+    if ((!tourActive && !noticeMode) || !tourHydrated) return;
+
+    if (tourStepNeedsExpandedSidebar(step.id) && sidebarCollapsed) {
+      toggleSidebar();
+    }
+
+    if (!tourActive) return;
 
     if (tourStepPrefersDashboard(step.id) && view.kind !== "dashboard") {
       setView({ kind: "dashboard" });
@@ -77,14 +96,25 @@ export default function ProductTour() {
         void createPage();
       }
     }
-  }, [tourActive, tourHydrated, step.id, view.kind, pages, setView, createPage]);
+  }, [
+    tourActive,
+    noticeMode,
+    tourHydrated,
+    step.id,
+    view.kind,
+    pages,
+    setView,
+    createPage,
+    sidebarCollapsed,
+    toggleSidebar,
+  ]);
 
   useEffect(() => {
     setContentKey((value) => value + 1);
   }, [tourStepIndex]);
 
   useLayoutEffect(() => {
-    if (!tourActive) return;
+    if (!tourActive && !noticeMode) return;
 
     measureAttempts.current = 0;
     let raf = 0;
@@ -156,7 +186,19 @@ export default function ProductTour() {
       window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", measure, true);
     };
-  }, [tourActive, step.target, tourStepIndex, view.kind]);
+  }, [tourActive, noticeMode, step.target, tourStepIndex, view.kind, sidebarCollapsed]);
+
+  useEffect(() => {
+    if (!noticeMode) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" || event.key === "Enter") {
+        event.preventDefault();
+        void dismissExportNotice();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [noticeMode, dismissExportNotice]);
 
   useEffect(() => {
     if (!tourActive) return;
@@ -184,15 +226,21 @@ export default function ProductTour() {
     return () => window.removeEventListener("keydown", onKey);
   }, [tourActive, skipTour, isLast, isFirst, completeTour, nextTourStep, prevTourStep]);
 
-  if (!tourHydrated || !tourActive) return null;
+  if (!tourHydrated || (!tourActive && !noticeMode)) return null;
 
-  const primaryLabel = isFirst
-    ? PRODUCT_TOUR_START_LABEL
-    : isLast
-      ? PRODUCT_TOUR_DONE_LABEL
-      : PRODUCT_TOUR_NEXT_LABEL;
+  const primaryLabel = noticeMode
+    ? EXPORT_FEATURE_NOTICE_DISMISS_LABEL
+    : isFirst
+      ? PRODUCT_TOUR_START_LABEL
+      : isLast
+        ? PRODUCT_TOUR_DONE_LABEL
+        : PRODUCT_TOUR_NEXT_LABEL;
 
   const onPrimary = () => {
+    if (noticeMode) {
+      void dismissExportNotice();
+      return;
+    }
     if (isLast) {
       void completeTour();
       return;
@@ -234,20 +282,24 @@ export default function ProductTour() {
       />
       <div className="ko-tour-card" style={cardStyle}>
         <div key={contentKey} className="ko-tour-card-inner">
-          <p className="ko-tour-step-count">
-            {tourStepIndex + 1} / {PRODUCT_TOUR_STEPS.length}
-          </p>
+          {!noticeMode && (
+            <p className="ko-tour-step-count">
+              {tourStepIndex + 1} / {PRODUCT_TOUR_STEPS.length}
+            </p>
+          )}
           <h2 id="ko-tour-title" className="ko-tour-title">
             {step.title}
           </h2>
           <p className="ko-tour-body">{step.body}</p>
         </div>
         <div className="ko-tour-actions">
-          <button type="button" className="ko-tour-btn-skip" onClick={() => void skipTour()}>
-            {PRODUCT_TOUR_SKIP_LABEL}
-          </button>
+          {!noticeMode && (
+            <button type="button" className="ko-tour-btn-skip" onClick={() => void skipTour()}>
+              {PRODUCT_TOUR_SKIP_LABEL}
+            </button>
+          )}
           <div className="ko-tour-actions-nav">
-            {!isFirst && (
+            {!noticeMode && !isFirst && (
               <button type="button" className="ko-tour-btn-prev" onClick={prevTourStep}>
                 {PRODUCT_TOUR_PREV_LABEL}
               </button>
