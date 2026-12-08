@@ -1225,18 +1225,8 @@ body {
   background: var(--ko-surface-2);
 }
 .ko-icon-btn.is-export-notice {
-  color: var(--ko-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ko-accent) 65%, transparent);
-  animation: ko-export-notice-pulse 1.6s ease-in-out infinite;
-}
-@keyframes ko-export-notice-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ko-accent) 65%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--ko-accent) 18%, transparent);
-  }
+  color: var(--ko-text);
+  background: var(--ko-surface-2);
 }
 
 /* Sidebar - Notion-inspired tree navigation */
@@ -1951,13 +1941,70 @@ body {
 .ko-tour-btn-primary:hover {
   opacity: 0.88;
 }
+
+/* Compact popover for the one-time export notice. No dimmed hole around the icon. */
+.ko-tour-root.is-notice .ko-tour-backdrop {
+  background: transparent;
+  pointer-events: none;
+}
+.ko-tour-card.is-notice {
+  width: min(260px, calc(100vw - 24px));
+  padding: 12px 12px 10px;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--ko-text) 16%, transparent);
+}
+.ko-tour-card.is-notice::before {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--ko-bg);
+  transform: rotate(45deg);
+}
+.ko-tour-card.is-notice[data-arrow="left"]::before {
+  left: -5px;
+  top: var(--ko-notice-arrow, 20px);
+  border-bottom: 1px solid var(--ko-border);
+  border-left: 1px solid var(--ko-border);
+}
+.ko-tour-card.is-notice[data-arrow="top"]::before {
+  top: -5px;
+  left: var(--ko-notice-arrow, 20px);
+  border-top: 1px solid var(--ko-border);
+  border-left: 1px solid var(--ko-border);
+}
+.ko-tour-card.is-notice[data-arrow="bottom"]::before {
+  bottom: -5px;
+  left: var(--ko-notice-arrow, 20px);
+  border-bottom: 1px solid var(--ko-border);
+  border-right: 1px solid var(--ko-border);
+}
+.ko-notice-eyebrow {
+  margin: 0 0 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ko-text-muted);
+}
+.ko-tour-card.is-notice .ko-tour-title {
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+.ko-tour-card.is-notice .ko-tour-body {
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+.ko-tour-card.is-notice .ko-tour-btn-primary {
+  min-height: 28px;
+  padding: 0 10px;
+}
 @media (prefers-reduced-motion: reduce) {
   .ko-tour-root,
   .ko-tour-backdrop,
   .ko-tour-spotlight,
   .ko-tour-card,
-  .ko-tour-card-inner,
-  .ko-icon-btn.is-export-notice {
+  .ko-tour-card-inner {
     transition: none !important;
     animation: none !important;
   }
