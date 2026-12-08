@@ -865,6 +865,15 @@ export const EDITOR_BACKGROUND_COLORS: { id: string; label: string; value: strin
   { id: "slate", label: "Slate", value: "#efeeec" },
 ];
 
+/**
+ * Highlight / background fills with alpha below this (0–1) let the theme show through,
+ * so their text follows the theme ink instead of a fixed dark/light contrast ink.
+ */
+export const HIGHLIGHT_TRANSLUCENT_ALPHA_THRESHOLD = 0.5;
+
+/** Text color for translucent highlight / background fills; tracks the active theme. */
+export const HIGHLIGHT_TRANSLUCENT_INK = "var(--ko-text)";
+
 /** Toolbar: strikethrough. */
 export const EDITOR_TOOLBAR_STRIKETHROUGH_LABEL = "Strikethrough";
 
