@@ -334,25 +334,25 @@ export default function ProductTour() {
     >
       <div className="ko-tour-backdrop" aria-hidden />
       {!noticeMode && (
-      <div
-        className={`ko-tour-spotlight ${spotlightVisible ? "is-visible" : ""}`}
-        style={
-          spotlight
-            ? {
-                top: spotlight.top,
-                left: spotlight.left,
-                width: spotlight.width,
-                height: spotlight.height,
-              }
-            : {
-                top: "50%",
-                left: "50%",
-                width: 0,
-                height: 0,
-              }
-        }
-        aria-hidden
-      />
+        <div
+          className={`ko-tour-spotlight ${spotlightVisible ? "is-visible" : ""}`}
+          style={
+            spotlight
+              ? {
+                  top: spotlight.top,
+                  left: spotlight.left,
+                  width: spotlight.width,
+                  height: spotlight.height,
+                }
+              : {
+                  top: "50%",
+                  left: "50%",
+                  width: 0,
+                  height: 0,
+                }
+          }
+          aria-hidden
+        />
       )}
       <div
         ref={noticeCardRef}
