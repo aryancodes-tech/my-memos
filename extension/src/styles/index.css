@@ -418,7 +418,8 @@ body {
   transition: opacity 0.15s ease;
 }
 .ko-page-header:hover .ko-page-actions,
-.ko-page-header:focus-within .ko-page-actions {
+.ko-page-header:focus-within .ko-page-actions,
+.ko-page-actions.is-open {
   opacity: 1;
 }
 .ko-page-meta {
@@ -1454,6 +1455,43 @@ body {
 }
 .ko-sidebar-menu-item.is-danger:hover {
   color: var(--ko-text);
+}
+.ko-sidebar-menu-item:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+.ko-sidebar-menu-item:disabled:hover {
+  background: transparent;
+}
+.ko-sidebar-section-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.ko-export-menu-heading {
+  padding: 4px 8px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ko-text-muted);
+  white-space: nowrap;
+}
+.ko-export-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 60;
+  transform: translateX(-50%);
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--ko-border);
+  background: var(--ko-surface);
+  color: var(--ko-text);
+  font-size: 13px;
+  line-height: 1.4;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 .ko-sidebar-trust-wrap {
   padding: 8px 12px 12px;

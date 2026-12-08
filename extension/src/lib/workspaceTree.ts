@@ -25,6 +25,17 @@ export function normalizeWorkspaceSection(section: string): string {
   return section;
 }
 
+/** Stable sidebar tree order: folders first, then creation time (oldest first). */
+export function compareWorkspaceItems(a: Page, b: Page): number {
+  if (a.kind !== b.kind) {
+    return a.kind === "directory" ? -1 : 1;
+  }
+  if (a.created_at !== b.created_at) {
+    return a.created_at - b.created_at;
+  }
+  return a.id.localeCompare(b.id);
+}
+
 /**
  * Returns true when `nodeId` is the same as or nested under `ancestorId` in the workspace tree.
  */

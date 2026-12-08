@@ -12,3 +12,5 @@ src/**/*.js
 vite.config.js
 manifest.config.js
 vite.config.js.timestamp-*
+# Vite bundles the TS config to a temp file beside it while loading (eslint/prettier must not see it)
+*.timestamp-*.mjs

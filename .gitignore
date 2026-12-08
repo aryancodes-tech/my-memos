@@ -17,6 +17,8 @@ dist-ssr
 *.local
 *.tsbuildinfo
 .dev-session
+# Vite config loader temp bundles (also under extension/)
+*.timestamp-*.mjs
 coverage/
 
 # Built extension ZIPs are tracked (landing download). Refresh via npm run package:extension

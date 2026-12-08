@@ -9,3 +9,4 @@ routeTree.gen.ts
 public/demo
 public/app
 public/mymemos-extension.zip
+*.timestamp-*.mjs
