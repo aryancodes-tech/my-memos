@@ -17,6 +17,7 @@ export default tseslint.config(
       "public/app",
       "coverage",
       "**/*.test.ts",
+      "**/*.timestamp-*.mjs",
     ],
   },
   {

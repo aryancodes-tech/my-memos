@@ -865,6 +865,15 @@ export const EDITOR_BACKGROUND_COLORS: { id: string; label: string; value: strin
   { id: "slate", label: "Slate", value: "#efeeec" },
 ];
 
+/**
+ * Highlight / background fills with alpha below this (0–1) let the theme show through,
+ * so their text follows the theme ink instead of a fixed dark/light contrast ink.
+ */
+export const HIGHLIGHT_TRANSLUCENT_ALPHA_THRESHOLD = 0.5;
+
+/** Text color for translucent highlight / background fills; tracks the active theme. */
+export const HIGHLIGHT_TRANSLUCENT_INK = "var(--ko-text)";
+
 /** Toolbar: strikethrough. */
 export const EDITOR_TOOLBAR_STRIKETHROUGH_LABEL = "Strikethrough";
 
@@ -1043,6 +1052,92 @@ export const MOBILE_EXPERIENCE_NOTICE_CTA = "Return to home page";
 
 /** Public path for the marketing home page. */
 export const MARKETING_HOME_PATH = "/";
+
+// ---------------------------------------------------------------------------
+// Export (Markdown / HTML / PDF)
+// ---------------------------------------------------------------------------
+
+/** Menu label / heading for exporting a single page. */
+export const PAGE_EXPORT_LABEL = "Export page";
+
+/** Menu label / heading for exporting a folder and everything nested inside it. */
+export const FOLDER_EXPORT_LABEL = "Export folder";
+
+/** Menu label / heading for exporting the whole Pages workspace. */
+export const WORKSPACE_EXPORT_LABEL = "Export workspace";
+
+/** Export format menu item: Markdown. */
+export const EXPORT_FORMAT_MARKDOWN_LABEL = "Markdown (.md)";
+
+/** Export format menu item: HTML. */
+export const EXPORT_FORMAT_HTML_LABEL = "HTML (.html)";
+
+/** Export format menu item: PDF via the browser print dialog. */
+export const EXPORT_FORMAT_PDF_LABEL = "PDF (Print → Save as PDF)";
+
+/** Inline error when an export cannot be produced. */
+export const EXPORT_FAILED_MESSAGE = "Export failed. Please try again.";
+
+/** Inline error when the chosen scope contains no pages or folders. */
+export const EXPORT_EMPTY_MESSAGE = "Nothing to export here yet.";
+
+/** Inline error when the browser blocks the print frame used for PDF export. */
+export const EXPORT_PRINT_UNAVAILABLE_MESSAGE =
+  "Printing is unavailable in this browser, so PDF export could not start.";
+
+/** Milliseconds an inline export error stays visible before auto-dismissing. */
+export const EXPORT_ERROR_DISMISS_MS = 4000;
+
+/** Base filename (no extension) for full-workspace exports. */
+export const EXPORT_WORKSPACE_ARCHIVE_NAME = `${PRODUCT_NAME}-workspace`;
+
+/** ZIP subdirectory that holds copied image and audio attachments. */
+export const EXPORT_ATTACHMENTS_DIR = "attachments";
+
+/** Separator placed before numeric suffixes when export names collide (`Note`, `Note-2`). */
+export const EXPORT_NAME_COLLISION_SEPARATOR = "-";
+
+/** First numeric suffix used for a colliding export name. */
+export const EXPORT_NAME_COLLISION_START = 2;
+
+/** Maximum characters kept from a title when building an export path segment. */
+export const EXPORT_FILE_NAME_MAX_LENGTH = 120;
+
+/** File extensions used for export downloads and ZIP entries. */
+export const EXPORT_FILE_EXTENSIONS = {
+  markdown: ".md",
+  html: ".html",
+  pdf: ".pdf",
+  zip: ".zip",
+} as const;
+
+/** MIME types for export download blobs. */
+export const EXPORT_MIME_TYPES = {
+  markdown: "text/markdown;charset=utf-8",
+  html: "text/html;charset=utf-8",
+  zip: "application/zip",
+} as const;
+
+/** Prefix of the placeholder line that stands in for a voice note in exported text. */
+export const EXPORT_VOICE_NOTE_PLACEHOLDER_LABEL = "Voice note";
+
+/** Alt text used for exported images that have no alt text of their own. */
+export const EXPORT_IMAGE_DEFAULT_ALT = "Image";
+
+/** Delay before revoking an export download object URL, in milliseconds. */
+export const EXPORT_DOWNLOAD_REVOKE_DELAY_MS = 1000;
+
+/** Fallback teardown delay for the hidden PDF print frame, in milliseconds. */
+export const EXPORT_PRINT_CLEANUP_FALLBACK_MS = 60_000;
+
+/** Maximum wait for exported images to load before opening the print dialog, in milliseconds. */
+export const EXPORT_PRINT_IMAGE_LOAD_TIMEOUT_MS = 5000;
+
+/** `lang` attribute on exported HTML / print documents. */
+export const EXPORT_HTML_LANG = "en";
+
+/** Status label shown on the export control while an export is running. */
+export const EXPORT_IN_PROGRESS_LABEL = "Exporting…";
 
 // ---------------------------------------------------------------------------
 // Attachments / OPFS / voice / images

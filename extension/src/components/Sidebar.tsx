@@ -9,6 +9,8 @@ import type { Page } from "@/storage/types";
 import {
   DEFAULT_FOLDER_TITLE,
   DEFAULT_PAGE_TITLE,
+  FOLDER_EXPORT_LABEL,
+  PAGE_EXPORT_LABEL,
   PRODUCT_NAME,
   SEARCH_SHORTCUT_LABEL,
   SIDEBAR_ADD_INSIDE_LABEL,
@@ -31,9 +33,11 @@ import {
   SIDEBAR_TRUST_TITLE,
   SIDEBAR_WIDTH_PX,
   PRODUCT_TOUR_TARGETS,
+  WORKSPACE_EXPORT_LABEL,
   WORKSPACE_SECTION,
 } from "@/lib/constants";
 import { len } from "@/lib/text";
+import { useNoteExport } from "@/lib/useNoteExport";
 import { isWebAppContext } from "@/lib/platform";
 import {
   canDropOntoFolder,
@@ -49,11 +53,15 @@ import {
   type WorkspaceDragProps,
 } from "@/lib/workspaceDrag";
 import { PageIcon } from "@/components/PageIcon";
+import ExportErrorToast from "@/components/ExportErrorToast";
+import ExportFormatMenu from "@/components/ExportFormatMenu";
+import ExportMenuButton from "@/components/ExportMenuButton";
 import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  Download,
   FileText,
   Folder,
   LayoutDashboard,
@@ -128,7 +136,19 @@ export default function Sidebar() {
 
         <RecentSection pages={recent} />
 
-        <WorkspaceSection action={<WorkspaceAddButton />}>
+        <WorkspaceSection
+          action={
+            <div className="ko-sidebar-section-actions">
+              <ExportMenuButton
+                label={WORKSPACE_EXPORT_LABEL}
+                target={() => ({ kind: "workspace" })}
+                iconSize={13}
+                buttonClassName="!p-1"
+              />
+              <WorkspaceAddButton />
+            </div>
+          }
+        >
           {workspaceRoots.map((item) => (
             <WorkspaceTreeItem key={item.id} item={item} depth={0} workspaceDrag={workspaceDrag} />
           ))}
@@ -428,9 +448,11 @@ function DirectoryRow({
     workspaceDrag;
   const [editing, setEditing] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [exportMenu, setExportMenu] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [dropTarget, setDropTarget] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const { exporting, error: exportError, runExport } = useNoteExport();
 
   useClickOutside(ref, () => {
     setMenuOpen(false);
@@ -547,12 +569,25 @@ function DirectoryRow({
             title="More"
             onClick={() => {
               setMenuOpen((value) => !value);
+              setExportMenu(false);
               setAddOpen(false);
             }}
           >
             <MoreHorizontal size={13} strokeWidth={1.75} />
           </button>
-          {menuOpen && (
+          {menuOpen && exportMenu && (
+            <div className="ko-sidebar-menu">
+              <ExportFormatMenu
+                heading={FOLDER_EXPORT_LABEL}
+                busy={exporting}
+                onSelect={(format) => {
+                  setMenuOpen(false);
+                  void runExport({ kind: "folder", folderId: item.id }, format);
+                }}
+              />
+            </div>
+          )}
+          {menuOpen && !exportMenu && (
             <div className="ko-sidebar-menu">
               <MenuItem
                 icon={<Pencil size={14} strokeWidth={1.75} />}
@@ -561,6 +596,11 @@ function DirectoryRow({
                   setEditing(true);
                   setMenuOpen(false);
                 }}
+              />
+              <MenuItem
+                icon={<Download size={14} strokeWidth={1.75} />}
+                label={FOLDER_EXPORT_LABEL}
+                onClick={() => setExportMenu(true)}
               />
               <MenuItem
                 icon={<Trash2 size={14} strokeWidth={1.75} />}
@@ -575,6 +615,7 @@ function DirectoryRow({
           )}
         </div>
       </div>
+      <ExportErrorToast message={exportError} />
     </div>
   );
 }
@@ -593,8 +634,10 @@ function PageRow({
   const { pages, setView, view, updatePage, requestDelete, moveWorkspaceItem } = useStore();
   const active = view.kind === "page" && view.id === page.id;
   const [menuOpen, setMenuOpen] = useState(false);
+  const [exportMenu, setExportMenu] = useState(false);
   const [dropTarget, setDropTarget] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const { exporting, error: exportError, runExport } = useNoteExport();
   const hasMenu = menuVariant !== "none";
   const isWorkspace = menuVariant === "workspace";
   const dragPageId = workspaceDrag?.dragPageId ?? null;
@@ -670,11 +713,26 @@ function PageRow({
             <button
               className="ko-icon-btn !p-1"
               title="More"
-              onClick={() => setMenuOpen((value) => !value)}
+              onClick={() => {
+                setMenuOpen((value) => !value);
+                setExportMenu(false);
+              }}
             >
               <MoreHorizontal size={13} strokeWidth={1.75} />
             </button>
-            {menuOpen && (
+            {menuOpen && exportMenu && (
+              <div className="ko-sidebar-menu">
+                <ExportFormatMenu
+                  heading={PAGE_EXPORT_LABEL}
+                  busy={exporting}
+                  onSelect={(format) => {
+                    setMenuOpen(false);
+                    void runExport({ kind: "page", pageId: page.id }, format);
+                  }}
+                />
+              </div>
+            )}
+            {menuOpen && !exportMenu && (
               <div className="ko-sidebar-menu">
                 {(menuVariant === "recent" || menuVariant === "workspace") && !page.favorite && (
                   <MenuItem
@@ -697,6 +755,11 @@ function PageRow({
                   />
                 )}
                 <MenuItem
+                  icon={<Download size={14} strokeWidth={1.75} />}
+                  label={PAGE_EXPORT_LABEL}
+                  onClick={() => setExportMenu(true)}
+                />
+                <MenuItem
                   icon={<Trash2 size={14} strokeWidth={1.75} />}
                   label="Delete"
                   danger
@@ -710,6 +773,7 @@ function PageRow({
           </div>
         </div>
       )}
+      <ExportErrorToast message={exportError} />
     </div>
   );
 }

@@ -1,4 +1,6 @@
 import { Extension } from "@tiptap/core";
+import { contrastInkForBackground } from "@/lib/themes";
+import { len } from "@/lib/text";
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
@@ -11,7 +13,11 @@ declare module "@tiptap/core" {
   }
 }
 
-/** Inline text background color (distinct from highlight mark). */
+/**
+ * Inline text background color (distinct from highlight mark). Adds a contrasting
+ * ink unless the span also carries an explicit text color, so pastel fills stay
+ * readable on dark themes where inherited `--ko-text` is light.
+ */
 export const BackgroundColor = Extension.create({
   name: "backgroundColor",
 
@@ -24,8 +30,11 @@ export const BackgroundColor = Extension.create({
             default: null,
             parseHTML: (element) => element.style.backgroundColor || null,
             renderHTML: (attributes) => {
-              if (!attributes.backgroundColor) return {};
-              return { style: `background-color: ${attributes.backgroundColor}` };
+              const background: string = attributes.backgroundColor ?? "";
+              if (len(background) === 0) return {};
+              const style = `background-color: ${background}`;
+              if (len(attributes.color ?? "") > 0) return { style };
+              return { style: `${style}; color: ${contrastInkForBackground(background)}` };
             },
           },
         },

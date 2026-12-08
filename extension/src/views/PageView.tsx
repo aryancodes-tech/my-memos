@@ -1,11 +1,13 @@
 import { useStore } from "@/store/useStore";
 import Editor from "@/editor/Editor";
+import ExportMenuButton from "@/components/ExportMenuButton";
 import {
   CONTENT_MAX_WIDTH_PX,
   DEFAULT_PAGE_TITLE,
   EDITOR_SAVE_DEBOUNCE_MS,
   PAGE_CONTENT_PADDING_TOP_PX,
   PAGE_CONTENT_PADDING_X_PX,
+  PAGE_EXPORT_LABEL,
   PRODUCT_TOUR_TARGETS,
 } from "@/lib/constants";
 import { Star, Trash2 } from "lucide-react";
@@ -27,6 +29,7 @@ export default function PageView({ id }: { id: string }) {
   const { pages, updatePage, requestDelete } = useStore();
   const page = useMemo(() => pages.find((p) => p.id === id), [pages, id]);
   const [titleDraft, setTitleDraft] = useState(page?.title ?? "");
+  const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const titleDebounceRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -78,7 +81,12 @@ export default function PageView({ id }: { id: string }) {
             className="ko-page-title"
           />
 
-          <div className="ko-page-actions">
+          <div className={`ko-page-actions ${exportMenuOpen ? "is-open" : ""}`}>
+            <ExportMenuButton
+              label={PAGE_EXPORT_LABEL}
+              target={() => ({ kind: "page", pageId: id, liveTitle: titleDraft })}
+              onOpenChange={setExportMenuOpen}
+            />
             <button
               type="button"
               className="ko-icon-btn"

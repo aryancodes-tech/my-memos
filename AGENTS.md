@@ -106,19 +106,20 @@ Document only what users can do today. Schema fields or storage helpers without 
 
 ### Shipped (extension + web demo)
 
-| Area               | Capabilities                                                                                                                                                                              |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Workspace          | Nested pages & folders, drag-and-drop reparent/reorder, inline rename, delete with descendant warning, collapsible sidebar & folders                                                      |
-| Favorites / Recent | Star/unstar pages (`favorite` boolean persisted); Favorites and Recent are sidebar **views** (not separate sections)                                                                      |
-| Dashboard          | Recent pages list, quick-create page/folder                                                                                                                                               |
-| Editor             | Tiptap blocks: headings H1–H4, bullet/ordered/task lists, blockquote, HR, tables, code blocks (lowlight); inline bold/italic/underline/strike/code/link; text/highlight colors; alignment |
-| Slash + toolbar    | `/` slash menu; formatting toolbar; voice note, audio file, image insert                                                                                                                  |
-| Markdown paste     | GFM-oriented paste (headings, task lists, tables, links, images, highlights, code fences)                                                                                                 |
-| Images             | Picker, drag-drop, paste file/screenshot/webpage `<img>` → OPFS; align, caption, lightbox, replace, copy, alt text, delete                                                                |
-| Voice notes        | Inline record (mic on start), pause/resume, waveform playback + speed cycle, rename, download, delete; attach existing audio file                                                         |
-| Search             | ⌘K FlexSearch over **title + body text** (in-memory; rebuilt on demand)                                                                                                                   |
-| Themes             | 7 built-ins + user custom themes (persisted in settings tier)                                                                                                                             |
-| Persistence        | Debounced autosave; BlockDoc JSON in IndexedDB (`doc_c`); settings in chrome.storage / localStorage; binaries in OPFS                                                                     |
+| Area               | Capabilities                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Workspace          | Nested pages & folders, drag-and-drop reparent/reorder, inline rename, delete with descendant warning, collapsible sidebar & folders                                                                                                                                                                                                                                                                                                                                                                                       |
+| Favorites / Recent | Star/unstar pages (`favorite` boolean persisted); Favorites and Recent are sidebar **views** (not separate sections)                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Dashboard          | Recent pages list, quick-create page/folder                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Editor             | Tiptap blocks: headings H1–H4, bullet/ordered/task lists, blockquote, HR, tables, code blocks (lowlight); inline bold/italic/underline/strike/code/link; text/highlight colors; alignment                                                                                                                                                                                                                                                                                                                                  |
+| Slash + toolbar    | `/` slash menu; formatting toolbar; voice note, audio file, image insert                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Markdown paste     | GFM-oriented paste (headings, task lists, tables, links, images, highlights, code fences)                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Images             | Picker, drag-drop, paste file/screenshot/webpage `<img>` → OPFS; align, caption, lightbox, replace, copy, alt text, delete                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Voice notes        | Inline record (mic on start), pause/resume, waveform playback + speed cycle, rename, download, delete; attach existing audio file                                                                                                                                                                                                                                                                                                                                                                                          |
+| Search             | ⌘K FlexSearch over **title + body text** (in-memory; rebuilt on demand)                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Themes             | 7 built-ins + user custom themes (persisted in settings tier)                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Persistence        | Debounced autosave; BlockDoc JSON in IndexedDB (`doc_c`); settings in chrome.storage / localStorage; binaries in OPFS                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Export             | Page (header Download button or sidebar page menu), folder (sidebar folder menu), or whole workspace (Pages header Download button) as Markdown, HTML, or PDF (browser Print → Save as PDF). Multi-page MD/HTML → ZIP mirroring the folder tree (empty folders kept) with images/audio in `attachments/`; single-page HTML inlines images; single-page MD becomes a ZIP only when it has readable images. Voice notes export as a placeholder line. Ephemeral download only, never persisted (`extension/src/lib/export/`) |
 
 ### Landing site
 
@@ -133,12 +134,13 @@ Document only what users can do today. Schema fields or storage helpers without 
 
 Do **not** claim these as product features in README, FAQ, SEO, or agent summaries:
 
-| Item                                      | Reality                                                           |
-| ----------------------------------------- | ----------------------------------------------------------------- |
-| `Page.tags`                               | Schema + FlexSearch index field; **no UI** to add/edit tags       |
-| `Page.archived`                           | Schema + filtered from selectors; **no UI** to archive            |
-| `exportWorkspace` / `importWorkspace`     | Implemented + tested in `db.ts`; **no UI** entry point            |
-| Cloud sync, accounts, backlinks/wikilinks | Out of scope / roadmap only (`extension/README.md` Roadmap-ready) |
+| Item                                      | Reality                                                                                                           |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `Page.tags`                               | Schema + FlexSearch index field; **no UI** to add/edit tags                                                       |
+| `Page.archived`                           | Schema + filtered from selectors; **no UI** to archive                                                            |
+| `exportWorkspace` / `importWorkspace`     | JSON backup implemented + tested in `db.ts`; **no UI** entry point (separate from the shipped MD/HTML/PDF export) |
+| Import from MD / HTML / PDF               | Not implemented                                                                                                   |
+| Cloud sync, accounts, backlinks/wikilinks | Out of scope / roadmap only (`extension/README.md` Roadmap-ready)                                                 |
 
 ---
 
@@ -206,6 +208,7 @@ Prefer **selectors** (`selectSearchablePages`, etc.) for derived data. Do not du
 - **`editor/commands/`** - TipTap insert helpers (`insertImage`, `insertAudioFromFile`, `insertVoiceRecording`, `insertSelection`).
 - **`editor/hooks/`** - fat node-view logic (voice record/playback, image chrome).
 - **`lib/workspaceDrag.ts`** - sidebar workspace DnD session helpers.
+- **`lib/export/`** - pure BlockDoc → Markdown/HTML walkers, export tree, ZIP (JSZip), print-to-PDF, download (no TipTap imports). UI calls it via `lib/useNoteExport.ts`.
 
 ### 3.3.2 Product tour + web-demo seed
 
@@ -446,20 +449,21 @@ Do not share React components across packages without an explicit build boundary
 
 ## 7. Domain glossary
 
-| Term                 | Meaning                                                                      |
-| -------------------- | ---------------------------------------------------------------------------- |
-| **BlockDoc**         | ProseMirror-compatible JSON document tree                                    |
-| **Page**             | Core entity: title, metadata, `doc`, tree position                           |
-| **Directory**        | Folder node (`kind: "directory"`) in workspace tree                          |
-| **Workspace**        | User-organized tree under Pages section                                      |
-| **Dashboard**        | Home view: recent pages, quick create                                        |
-| **Search palette**   | ⌘K fuzzy search over titles and body text (tags field indexed but no tag UI) |
-| **OPFS attachments** | Images and voice/audio binaries under `mymemos-attachments/`                 |
-| **New Tab override** | `chrome_url_overrides.newtab` → extension UI                                 |
-| **Scroll runway**    | Landing sticky-scroll section driving launch video                           |
-| **Web demo**         | Static SPA at `/demo/` for try-before-install                                |
-| **llms.txt**         | Machine-readable product summary for AI crawlers                             |
-| **GEO**              | Generative Engine Optimization - structured FAQ/schema for AI search         |
+| Term                 | Meaning                                                                                                                                 |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **BlockDoc**         | ProseMirror-compatible JSON document tree                                                                                               |
+| **Page**             | Core entity: title, metadata, `doc`, tree position                                                                                      |
+| **Directory**        | Folder node (`kind: "directory"`) in workspace tree                                                                                     |
+| **Workspace**        | User-organized tree under Pages section                                                                                                 |
+| **Dashboard**        | Home view: recent pages, quick create                                                                                                   |
+| **Search palette**   | ⌘K fuzzy search over titles and body text (tags field indexed but no tag UI)                                                            |
+| **OPFS attachments** | Images and voice/audio binaries under `mymemos-attachments/`                                                                            |
+| **Export tree**      | Ordered folders/pages with sanitized, de-duplicated relative paths (sidebar order) from `buildExportTree`; drives ZIP and print exports |
+| **New Tab override** | `chrome_url_overrides.newtab` → extension UI                                                                                            |
+| **Scroll runway**    | Landing sticky-scroll section driving launch video                                                                                      |
+| **Web demo**         | Static SPA at `/demo/` for try-before-install                                                                                           |
+| **llms.txt**         | Machine-readable product summary for AI crawlers                                                                                        |
+| **GEO**              | Generative Engine Optimization - structured FAQ/schema for AI search                                                                    |
 
 ---
 

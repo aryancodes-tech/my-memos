@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { DEFAULT_THEME } from "@/lib/constants";
+import {
+  DEFAULT_THEME,
+  EDITOR_BACKGROUND_COLORS,
+  EDITOR_HIGHLIGHT_COLORS,
+  HIGHLIGHT_TRANSLUCENT_INK,
+} from "@/lib/constants";
 import {
   applyThemeToDocument,
+  colorContrastRatio,
   CONTRAST_INK_DARK,
   CONTRAST_INK_LIGHT,
   contrastInkForBackground,
@@ -27,6 +33,49 @@ describe("contrastInkForBackground", () => {
   it("uses light ink on dark backgrounds", () => {
     expect(contrastInkForBackground("#1f1f1e")).toBe(CONTRAST_INK_LIGHT);
     expect(contrastInkForBackground("#191919")).toBe(CONTRAST_INK_LIGHT);
+  });
+
+  it("meets WCAG AA (4.5:1) for every toolbar highlight and background preset", () => {
+    const fills = [...EDITOR_HIGHLIGHT_COLORS, ...EDITOR_BACKGROUND_COLORS]
+      .map((preset) => preset.value)
+      .filter((value) => value.length > 0);
+    for (const fill of fills) {
+      const ratio = colorContrastRatio(fill, contrastInkForBackground(fill));
+      expect(ratio, fill).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("picks the higher-contrast ink for saturated mid-tone fills", () => {
+    expect(contrastInkForBackground("#ff0000")).toBe(CONTRAST_INK_DARK);
+    expect(contrastInkForBackground("#0000ff")).toBe(CONTRAST_INK_LIGHT);
+    expect(contrastInkForBackground("#7d3c98")).toBe(CONTRAST_INK_LIGHT);
+  });
+
+  it("parses rgb() / rgba() fills from pasted HTML", () => {
+    expect(contrastInkForBackground("rgb(255, 243, 176)")).toBe(CONTRAST_INK_DARK);
+    expect(contrastInkForBackground("rgb(30 30 30)")).toBe(CONTRAST_INK_LIGHT);
+    expect(contrastInkForBackground("rgba(20, 20, 20, 0.9)")).toBe(CONTRAST_INK_LIGHT);
+  });
+
+  it("follows the theme text token for translucent fills", () => {
+    expect(contrastInkForBackground("rgba(255, 255, 0, 0.2)")).toBe(HIGHLIGHT_TRANSLUCENT_INK);
+    expect(contrastInkForBackground("rgb(0 0 0 / 30%)")).toBe(HIGHLIGHT_TRANSLUCENT_INK);
+  });
+
+  it("falls back to dark ink for unparseable fills", () => {
+    expect(contrastInkForBackground("yellow")).toBe(CONTRAST_INK_DARK);
+    expect(contrastInkForBackground("red")).toBe(CONTRAST_INK_DARK);
+  });
+});
+
+describe("colorContrastRatio", () => {
+  it("matches WCAG reference values", () => {
+    expect(colorContrastRatio("#000000", "#ffffff")).toBeCloseTo(21, 5);
+    expect(colorContrastRatio("#ffffff", "#ffffff")).toBeCloseTo(1, 5);
+  });
+
+  it("returns null for unparseable colors", () => {
+    expect(colorContrastRatio("var(--ko-bg)", "#ffffff")).toBeNull();
   });
 });
 

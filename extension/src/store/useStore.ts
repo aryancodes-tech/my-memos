@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { RECENT_PAGE_LIMIT, WORKSPACE_SECTION } from "@/lib/constants";
 import { len } from "@/lib/text";
+import { compareWorkspaceItems } from "@/lib/workspaceTree";
 import type { Page } from "@/storage/types";
 import { createDialogsSlice } from "@/store/slices/dialogs";
 import { createEditorBridgeSlice } from "@/store/slices/editorBridge";
@@ -62,21 +63,10 @@ export function selectDashboardRecentPages(pages: Page[]): Page[] {
   return selectRecentSorted(pages);
 }
 
-/** Stable sidebar tree order: folders first, then creation time (oldest first). */
-function sortWorkspaceItems(a: Page, b: Page): number {
-  if (a.kind !== b.kind) {
-    return a.kind === "directory" ? -1 : 1;
-  }
-  if (a.created_at !== b.created_at) {
-    return a.created_at - b.created_at;
-  }
-  return a.id.localeCompare(b.id);
-}
-
 export function selectWorkspaceRoots(pages: Page[]): Page[] {
   return pages
     .filter((p) => !p.archived && p.section === WORKSPACE_SECTION && isWorkspaceRoot(p))
-    .sort(sortWorkspaceItems);
+    .sort(compareWorkspaceItems);
 }
 
 export function selectWorkspaceChildren(pages: Page[], parentId: string): Page[] {
@@ -88,5 +78,5 @@ export function selectWorkspaceChildren(pages: Page[], parentId: string): Page[]
         len(p.parent_id ?? "") > 0 &&
         p.parent_id === parentId,
     )
-    .sort(sortWorkspaceItems);
+    .sort(compareWorkspaceItems);
 }
